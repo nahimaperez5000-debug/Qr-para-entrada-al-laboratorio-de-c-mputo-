@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Proyecto de Entrada al Laboratorio de Cómputo con QR</title>
+
+<!-- LIBRERÍA QR -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body{
+    font-family:Arial, sans-serif;
+    background:#f2f6ff;
+}
+
+header{
+    background:#003366;
+    color:white;
+    text-align:center;
+    padding:25px;
+}
+
+header h1{
+    font-size:30px;
+}
+
+header p{
+    margin-top:10px;
+}
+
+.container{
+    width:90%;
+    max-width:1000px;
+    margin:20px auto;
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.2);
+}
+
+h2{
+    color:#003366;
+    text-align:center;
+    margin-bottom:20px;
+}
+
+label{
+    font-weight:bold;
+    display:block;
+    margin-top:12px;
+}
+
+input, select, button{
+    width:100%;
+    padding:12px;
+    margin-top:8px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    font-size:16px;
+}
+
+button{
+    background:#0055aa;
+    color:white;
+    border:none;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#003f7d;
+}
+
+#registroGenerado{
+    margin-top:20px;
+    padding:15px;
+    border-radius:10px;
+    background:#eef4ff;
+    border:1px solid #0055aa;
+    display:none;
+}
+
+.contenedorQR{
+    margin-top:25px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+}
+
+.qr-box{
+    background:white;
+    border-radius:15px;
+    padding:15px;
+    box-shadow:0 0 10px rgba(0,0,0,0.15);
+    text-align:center;
+}
+
+.qr-box h3{
+    color:#003366;
+    margin-bottom:10px;
+}
+
+.qr-box p{
+    margin-top:10px;
+    color:#444;
+    word-break:break-word;
+}
+
+.qr-code{
+    display:flex;
+    justify-content:center;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:30px;
+}
+
+table, th, td{
+    border:1px solid #ccc;
+}
+
+th{
+    background:#003366;
+    color:white;
+    padding:10px;
+}
+
+td{
+    padding:10px;
+    text-align:center;
+}
+
+footer{
+    text-align:center;
+    padding:20px;
+    color:#555;
+}
+
+@media(max-width:768px){
+
+    .container{
+        width:95%;
+        padding:15px;
+    }
+
+    table{
+        font-size:12px;
+    }
+
+    input, select, button{
+        font-size:14px;
+    }
+
+    header h1{
+        font-size:22px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<h1>
+Proyecto de Entrada al Laboratorio de Cómputo con QR
+</h1>
+
+<p>
+Laboratorio de Cómputo del Tecnológico Universitario del Valle de Chalco TUVCH
+</p>
+
+</header>
+
+<div class="container">
+
+<h2>REGISTRO DE ENTRADA</h2>
+
+<label>Nombre(s):</label>
+<input type="text" id="nombre">
+
+<label>Apellidos:</label>
+<input type="text" id="apellidos">
+
+<label>Tipo de usuario:</label>
+
+<select id="tipo">
+    <option value="">Selecciona...</option>
+    <option value="Estudiante">Estudiante</option>
+    <option value="Docente">Docente</option>
+    <option value="Visitante">Visitante</option>
+</select>
+
+<label>Correo electrónico:</label>
+<input type="email" id="correo">
+
+<button onclick="registrarEntrada()">
+Registrar Entrada
+</button>
+
+<!-- REGISTRO -->
+
+<div id="registroGenerado"></div>
+
+<!-- CONTENEDOR QR -->
+
+<div class="contenedorQR" id="listaQR"></div>
+
+<h2>Registros del Día</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>Nombre</th>
+<th>Apellidos</th>
+<th>Tipo</th>
+<th>Correo</th>
+<th>Fecha</th>
+<th>Hora</th>
+</tr>
+</thead>
+
+<tbody id="tablaRegistros"></tbody>
+
+</table>
+
+</div>
+
+<footer>
+Proyecto escolar de programación web
+</footer>
+
+<script>
+
+let contador = 1;
+
+let baseDatos = [];
+
+function registrarEntrada(){
+
+    const nombre = document.getElementById("nombre").value;
+    const apellidos = document.getElementById("apellidos").value;
+    const tipo = document.getElementById("tipo").value;
+    const correo = document.getElementById("correo").value;
+
+    if(nombre === "" || apellidos === "" || tipo === "" || correo === ""){
+        alert("Completa todos los campos");
+        return;
+    }
+
+    const ahora = new Date();
+
+    const fecha = ahora.toLocaleDateString();
+    const hora = ahora.toLocaleTimeString();
+
+    const registro = {
+        nombre,
+        apellidos,
+        tipo,
+        correo,
+        fecha,
+        hora
+    };
+
+    baseDatos.push(registro);
+
+    // MOSTRAR REGISTRO
+
+    document.getElementById("registroGenerado").style.display = "block";
+
+    document.getElementById("registroGenerado").innerHTML = `
+    <h3>Registro generado correctamente</h3>
+
+    <p><b>Nombre:</b> ${nombre}</p>
+
+    <p><b>Apellidos:</b> ${apellidos}</p>
+
+    <p><b>Tipo:</b> ${tipo}</p>
+
+    <p><b>Correo:</b> ${correo}</p>
+
+    <p><b>Fecha:</b> ${fecha}</p>
+
+    <p><b>Hora:</b> ${hora}</p>
+    `;
+
+    // DATOS QR
+
+    const datosQR =
+    "LABORATORIO DE COMPUTO TUVCH\n\n" +
+    "Nombre: " + nombre +
+    "\nApellidos: " + apellidos +
+    "\nTipo: " + tipo +
+    "\nCorreo: " + correo +
+    "\nFecha: " + fecha +
+    "\nHora: " + hora;
+
+    // CREAR CAJA QR
+
+    let caja = document.createElement("div");
+    caja.className = "qr-box";
+
+    let titulo = document.createElement("h3");
+    titulo.innerText = "QR DE ACCESO " + contador;
+
+    let qrDiv = document.createElement("div");
+    qrDiv.className = "qr-code";
+
+    let info = document.createElement("p");
+    info.innerHTML = `
+    <b>${nombre} ${apellidos}</b><br>
+    ${tipo}<br>
+    ${fecha} - ${hora}
+    `;
+
+    caja.appendChild(titulo);
+    caja.appendChild(qrDiv);
+    caja.appendChild(info);
+
+    document.getElementById("listaQR").appendChild(caja);
+
+    // GENERAR QR
+
+    new QRCode(qrDiv,{
+        text:datosQR,
+        width:180,
+        height:180
+    });
+
+    contador++;
+
+    // AGREGAR A TABLA
+
+    const fila = `
+    <tr>
+        <td>${nombre}</td>
+        <td>${apellidos}</td>
+        <td>${tipo}</td>
+        <td>${correo}</td>
+        <td>${fecha}</td>
+        <td>${hora}</td>
+    </tr>
+    `;
+
+    document.getElementById("tablaRegistros").innerHTML += fila;
+
+    // LIMPIAR CAMPOS
+
+    document.getElementById("nombre").value = "";
+    document.getElementById("apellidos").value = "";
+    document.getElementById("tipo").value = "";
+    document.getElementById("correo").value = "";
+
+}
+
+</script>
+
+</body>
+</html>
